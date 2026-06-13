@@ -1,0 +1,12 @@
+# Supabase project config (relevant bits for MenuAR Edge Functions).
+# The webhook is called directly by Stripe, so it must NOT require a Supabase
+# JWT. The checkout/portal functions keep JWT verification on (default).
+
+[functions.create-checkout-session]
+verify_jwt = true
+
+[functions.create-portal-session]
+verify_jwt = true
+
+[functions.stripe-webhook]
+verify_jwt = false
