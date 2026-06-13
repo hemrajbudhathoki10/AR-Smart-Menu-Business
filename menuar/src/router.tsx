@@ -12,6 +12,7 @@ import { MenuPage } from "@/routes/dashboard/MenuPage";
 import { TablesPage } from "@/routes/dashboard/TablesPage";
 import { BillingPage } from "@/routes/dashboard/BillingPage";
 import { SettingsPage } from "@/routes/dashboard/SettingsPage";
+import { PublicMenuPage } from "@/routes/public/PublicMenuPage";
 
 const rootRoute = createRootRoute({
   component: () => <Outlet />,
@@ -73,9 +74,17 @@ const settingsRoute = createRoute({
   component: SettingsPage,
 });
 
+// Public, login-free diner menu page. Never gated by auth or billing.
+const publicMenuRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/m/$slug/$tableCode",
+  component: PublicMenuPage,
+});
+
 const routeTree = rootRoute.addChildren([
   indexRoute,
   authRoute,
+  publicMenuRoute,
   dashboardRoute.addChildren([
     dashboardIndexRoute,
     menuRoute,
