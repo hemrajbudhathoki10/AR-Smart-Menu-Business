@@ -20,7 +20,7 @@ function generateCode(len = 8): string {
 }
 
 export function TablesPage() {
-  const { restaurant } = useRestaurant();
+  const { restaurant, canWrite } = useRestaurant();
   const [tables, setTables] = useState<TableRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [label, setLabel] = useState("");
@@ -100,8 +100,9 @@ export function TablesPage() {
               value={label}
               onChange={(e) => setLabel(e.target.value)}
               placeholder={`Table ${tables.length + 1}`}
+              disabled={!canWrite}
             />
-            <Button type="submit" disabled={busy}>
+            <Button type="submit" disabled={busy || !canWrite}>
               <Plus className="h-4 w-4" />
               Add
             </Button>
@@ -125,6 +126,7 @@ export function TablesPage() {
                 table={table}
                 slug={restaurant.slug}
                 onDelete={deleteTable}
+                canDelete={canWrite}
               />
             ))}
           </div>

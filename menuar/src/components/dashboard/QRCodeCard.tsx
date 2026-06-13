@@ -9,9 +9,15 @@ interface QRCodeCardProps {
   table: TableRow;
   slug: string;
   onDelete: (table: TableRow) => void;
+  canDelete?: boolean;
 }
 
-export function QRCodeCard({ table, slug, onDelete }: QRCodeCardProps) {
+export function QRCodeCard({
+  table,
+  slug,
+  onDelete,
+  canDelete = true,
+}: QRCodeCardProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   // Absolute URL so the printed QR works from any phone.
@@ -55,6 +61,7 @@ export function QRCodeCard({ table, slug, onDelete }: QRCodeCardProps) {
           variant="ghost"
           size="sm"
           onClick={() => onDelete(table)}
+          disabled={!canDelete}
           aria-label={`Delete ${table.label}`}
         >
           <Trash2 className="h-4 w-4" />

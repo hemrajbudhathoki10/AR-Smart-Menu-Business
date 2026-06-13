@@ -10,9 +10,14 @@ import { Input } from "@/components/ui/input";
 interface CategoryManagerProps {
   categories: Category[];
   onChanged: () => void;
+  canWrite: boolean;
 }
 
-export function CategoryManager({ categories, onChanged }: CategoryManagerProps) {
+export function CategoryManager({
+  categories,
+  onChanged,
+  canWrite,
+}: CategoryManagerProps) {
   const { restaurant } = useRestaurant();
   const [newName, setNewName] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -88,8 +93,9 @@ export function CategoryManager({ categories, onChanged }: CategoryManagerProps)
           value={newName}
           onChange={(e) => setNewName(e.target.value)}
           placeholder="e.g. Mains, Drinks, Desserts"
+          disabled={!canWrite}
         />
-        <Button type="submit" disabled={busy || !newName.trim()}>
+        <Button type="submit" disabled={busy || !canWrite || !newName.trim()}>
           Add
         </Button>
       </form>
@@ -106,7 +112,7 @@ export function CategoryManager({ categories, onChanged }: CategoryManagerProps)
               <button
                 type="button"
                 onClick={() => move(i, -1)}
-                disabled={i === 0}
+                disabled={!canWrite || i === 0}
                 className="text-ink-secondary hover:text-gold disabled:opacity-30"
                 aria-label="Move up"
               >
@@ -115,7 +121,7 @@ export function CategoryManager({ categories, onChanged }: CategoryManagerProps)
               <button
                 type="button"
                 onClick={() => move(i, 1)}
-                disabled={i === categories.length - 1}
+                disabled={!canWrite || i === categories.length - 1}
                 className="text-ink-secondary hover:text-gold disabled:opacity-30"
                 aria-label="Move down"
               >
@@ -157,7 +163,8 @@ export function CategoryManager({ categories, onChanged }: CategoryManagerProps)
                     setEditingId(cat.id);
                     setEditName(cat.name);
                   }}
-                  className="text-ink-secondary hover:text-gold"
+                  disabled={!canWrite}
+                  className="text-ink-secondary hover:text-gold disabled:opacity-30"
                   aria-label="Edit"
                 >
                   <Pencil className="h-4 w-4" />
@@ -165,7 +172,8 @@ export function CategoryManager({ categories, onChanged }: CategoryManagerProps)
                 <button
                   type="button"
                   onClick={() => remove(cat.id)}
-                  className="text-ink-secondary hover:text-error"
+                  disabled={!canWrite}
+                  className="text-ink-secondary hover:text-error disabled:opacity-30"
                   aria-label="Delete"
                 >
                   <Trash2 className="h-4 w-4" />

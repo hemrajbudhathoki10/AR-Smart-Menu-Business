@@ -5,6 +5,12 @@ export interface RestaurantContextValue {
   restaurant: Restaurant;
   /** Re-fetch the restaurant row (e.g. after a settings update). */
   refresh: () => Promise<void>;
+  /**
+   * Whether dashboard write actions are allowed. False once the trial has
+   * expired with no active subscription. The public /m/ pages are NEVER gated
+   * by this — they stay live regardless of billing state.
+   */
+  canWrite: boolean;
 }
 
 const RestaurantContext = createContext<RestaurantContextValue | null>(null);

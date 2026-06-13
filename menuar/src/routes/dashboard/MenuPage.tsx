@@ -12,7 +12,7 @@ import { MenuItemModal } from "@/components/dashboard/MenuItemModal";
 import { PageHeader } from "./DashboardLayout";
 
 export function MenuPage() {
-  const { restaurant } = useRestaurant();
+  const { restaurant, canWrite } = useRestaurant();
   const [categories, setCategories] = useState<Category[]>([]);
   const [items, setItems] = useState<MenuItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -66,7 +66,7 @@ export function MenuPage() {
         title="Menu Items"
         description="Manage your categories, dishes, and their AR models."
         actions={
-          <Button onClick={openCreate}>
+          <Button onClick={openCreate} disabled={!canWrite}>
             <Plus className="h-4 w-4" />
             Add item
           </Button>
@@ -74,7 +74,11 @@ export function MenuPage() {
       />
 
       <div className="grid gap-6 p-8 lg:grid-cols-[1fr_2fr]">
-        <CategoryManager categories={categories} onChanged={load} />
+        <CategoryManager
+          categories={categories}
+          onChanged={load}
+          canWrite={canWrite}
+        />
 
         <Card className="overflow-hidden">
           <div className="border-b border-border px-6 py-4">
@@ -86,7 +90,7 @@ export function MenuPage() {
           ) : items.length === 0 ? (
             <div className="p-10 text-center">
               <p className="text-ink-secondary">No menu items yet.</p>
-              <Button onClick={openCreate} className="mt-4">
+              <Button onClick={openCreate} className="mt-4" disabled={!canWrite}>
                 <Plus className="h-4 w-4" />
                 Add your first dish
               </Button>
@@ -136,7 +140,8 @@ export function MenuPage() {
                     <button
                       type="button"
                       onClick={() => openEdit(item)}
-                      className="rounded-md p-2 text-ink-secondary hover:bg-background hover:text-gold"
+                      disabled={!canWrite}
+                      className="rounded-md p-2 text-ink-secondary hover:bg-background hover:text-gold disabled:opacity-30 disabled:hover:bg-transparent"
                       aria-label="Edit"
                     >
                       <Pencil className="h-4 w-4" />
@@ -144,7 +149,8 @@ export function MenuPage() {
                     <button
                       type="button"
                       onClick={() => deleteItem(item)}
-                      className="rounded-md p-2 text-ink-secondary hover:bg-background hover:text-error"
+                      disabled={!canWrite}
+                      className="rounded-md p-2 text-ink-secondary hover:bg-background hover:text-error disabled:opacity-30 disabled:hover:bg-transparent"
                       aria-label="Delete"
                     >
                       <Trash2 className="h-4 w-4" />

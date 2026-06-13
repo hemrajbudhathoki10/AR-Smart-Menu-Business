@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
-import { Outlet, useNavigate } from "@tanstack/react-router";
+import { Link, Outlet, useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/lib/supabase";
 import { useSession } from "@/lib/useSession";
 import { RestaurantProvider } from "@/lib/RestaurantContext";
+import { getTrialInfo } from "@/lib/trial";
 import type { Restaurant } from "@/lib/types";
 import { SidebarNav } from "@/components/dashboard/SidebarNav";
 
@@ -82,15 +83,40 @@ export function DashboardLayout() {
     );
   }
 
+  // Writes are locked once the trial has expired with no active subscription.
+  const trial = getTrialInfo(restaurant);
+  const canWrite = trial.status === "trial" || trial.status === "active";
+
   return (
-    <RestaurantProvider value={{ restaurant, refresh: loadRestaurant }}>
+    <RestaurantProvider
+      value={{ restaurant, refresh: loadRestaurant, canWrite }}
+    >
       <div className="flex min-h-screen">
         <SidebarNav />
         <div className="flex-1 overflow-x-hidden">
+          {!canWrite && <WriteLockBanner />}
           <Outlet />
         </div>
       </div>
     </RestaurantProvider>
+  );
+}
+
+/** Shown across the dashboard once the trial has expired. */
+function WriteLockBanner() {
+  return (
+    <div className="flex flex-col gap-2 border-b border-error/40 bg-error/10 px-8 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+      <span className="text-error">
+        Your free trial has ended. Editing is locked until you subscribe — your
+        public menu pages stay live.
+      </span>
+      <Link
+        to="/dashboard/billing"
+        className="font-semibold text-gold hover:text-gold-hover"
+      >
+        Subscribe →
+      </Link>
+    </div>
   );
 }
 

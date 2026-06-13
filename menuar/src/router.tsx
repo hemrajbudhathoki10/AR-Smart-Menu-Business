@@ -65,6 +65,12 @@ const tablesRoute = createRoute({
 const billingRoute = createRoute({
   getParentRoute: () => dashboardRoute,
   path: "billing",
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { checkout?: "success" | "cancelled" } => {
+    const c = search.checkout;
+    return c === "success" || c === "cancelled" ? { checkout: c } : {};
+  },
   component: BillingPage,
 });
 
