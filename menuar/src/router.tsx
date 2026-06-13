@@ -6,7 +6,12 @@ import {
 } from "@tanstack/react-router";
 import { LandingPage } from "@/routes/LandingPage";
 import { AuthPage } from "@/routes/AuthPage";
-import { DashboardPage } from "@/routes/DashboardPage";
+import { DashboardLayout } from "@/routes/dashboard/DashboardLayout";
+import { DashboardHome } from "@/routes/dashboard/DashboardHome";
+import { MenuPage } from "@/routes/dashboard/MenuPage";
+import { TablesPage } from "@/routes/dashboard/TablesPage";
+import { BillingPage } from "@/routes/dashboard/BillingPage";
+import { SettingsPage } from "@/routes/dashboard/SettingsPage";
 
 const rootRoute = createRootRoute({
   component: () => <Outlet />,
@@ -31,16 +36,53 @@ const authRoute = createRoute({
   component: AuthPage,
 });
 
+// Dashboard layout (protected) + nested pages.
 const dashboardRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/dashboard",
-  component: DashboardPage,
+  component: DashboardLayout,
+});
+
+const dashboardIndexRoute = createRoute({
+  getParentRoute: () => dashboardRoute,
+  path: "/",
+  component: DashboardHome,
+});
+
+const menuRoute = createRoute({
+  getParentRoute: () => dashboardRoute,
+  path: "menu",
+  component: MenuPage,
+});
+
+const tablesRoute = createRoute({
+  getParentRoute: () => dashboardRoute,
+  path: "tables",
+  component: TablesPage,
+});
+
+const billingRoute = createRoute({
+  getParentRoute: () => dashboardRoute,
+  path: "billing",
+  component: BillingPage,
+});
+
+const settingsRoute = createRoute({
+  getParentRoute: () => dashboardRoute,
+  path: "settings",
+  component: SettingsPage,
 });
 
 const routeTree = rootRoute.addChildren([
   indexRoute,
   authRoute,
-  dashboardRoute,
+  dashboardRoute.addChildren([
+    dashboardIndexRoute,
+    menuRoute,
+    tablesRoute,
+    billingRoute,
+    settingsRoute,
+  ]),
 ]);
 
 export const router = createRouter({
